@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>API Documentation</title>
+    <style>
+        body {
+            font-family: Arial;
+            max-width: 800px;
+            margin: auto;
+            padding: 20px;
+        }
+        pre {
+            background: #f5f5f5;
+            padding: 12px;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Customer Churn Prediction API</h1>
+
+<p>This API predicts whether a customer will churn based on demographic & service usage data.</p>
+
+<h2>Endpoint</h2>
+<pre>POST /predict</pre>
+
+<h2>Required JSON Fields</h2>
+<pre>{
+  "gender", "SeniorCitizen", "Partner", "Dependents", "tenure",
+  "PhoneService", "MultipleLines", "InternetService", "OnlineSecurity",
+  "OnlineBackup", "DeviceProtection", "TechSupport", "StreamingTV",
+  "StreamingMovies", "Contract", "PaperlessBilling", "PaymentMethod",
+  "MonthlyCharges", "TotalCharges"
+}</pre>
+
+<h2>Example Request</h2>
+<pre>{
+  "gender": "Female",
+  "SeniorCitizen": 0,
+  "Partner": "Yes",
+  "Dependents": "No",
+  "tenure": 1,
+  "PhoneService": "No",
+  "MultipleLines": "No phone service",
+  "InternetService": "DSL",
+  "OnlineSecurity": "No",
+  "OnlineBackup": "Yes",
+  "DeviceProtection": "No",
+  "TechSupport": "No",
+  "StreamingTV": "No",
+  "StreamingMovies": "No",
+  "Contract": "Month-to-month",
+  "PaperlessBilling": "Yes",
+  "PaymentMethod": "Electronic check",
+  "MonthlyCharges": 29.85,
+  "TotalCharges": 29.85
+}</pre>
+
+<h2>Example Response</h2>
+<pre>{
+  "prediction": [0],
+  "probability": [[0.74, 0.26]]
+}</pre>
+
+</body>
+</html>

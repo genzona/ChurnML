@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Churn Prediction</title>
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --primary-hover: #1d4ed8;
+            --success-color: #059669;
+            --warning-color: #d97706;
+            --danger-color: #dc2626;
+            --background: #f8fafc;
+            --surface: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --border-color: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 1rem 0.5rem;
+            color: var(--text-primary);
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: var(--surface);
+            border-radius: 12px;
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-hover));
+            padding: 1.5rem 1rem;
+            text-align: center;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .header p {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        .form-container {
+            padding: 1.5rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1rem;
+        }
+
+        .form-group {
+            margin-bottom: 0.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 0.5rem 0.75rem;
+            border: 2px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+            background: var(--surface);
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .form-group input:hover,
+        .form-group select:hover {
+            border-color: var(--primary-color);
+        }
+
+        .section-title {
+            grid-column: 1 / -1;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin: 1rem 0 0.5rem 0;
+            padding-bottom: 0.25rem;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .submit-section {
+            grid-column: 1 / -1;
+            margin-top: 1.5rem;
+            text-align: center;
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-hover));
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow);
+            min-width: 160px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .result-container {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background: var(--background);
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            display: none;
+        }
+
+        .result-container.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        .result-content {
+            font-size: 1.1rem;
+            padding: 1rem;
+            background: var(--surface);
+            border-radius: 8px;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #ffffff;
+            border-radius: 50%;
+            border-top-color: transparent;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 0.5rem;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 0.5rem;
+            }
+            
+            .header {
+                padding: 1rem;
+            }
+            
+            .header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .form-container {
+                padding: 1rem;
+            }
+            
+            .form-grid {
+                grid-template-columns: 1fr;
+                gap: 0.75rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Customer Churn Prediction</h1>
+            <p>Predict customer churn using machine learning</p>
+            <button onclick="location.href='/docs'" class="submit-btn" style="margin-top: 0.75rem; background: var(--surface); color: var(--primary-color); box-shadow: none; border: 2px solid var(--primary-color);">
+                View API Documentation
+            </button>
+        </div>
+        
+        <div class="form-container">
+            <form id="predictForm">
+                <div class="form-grid">
+                    <div class="section-title">Customer Information</div>
+                    <div class="form-group">
+                        <label for="gender">Gender</label>
+                        <select name="gender" id="gender">
+                            <option>Female</option>
+                            <option>Male</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="SeniorCitizen">Senior Citizen</label>
+                        <select name="SeniorCitizen" id="SeniorCitizen">
+                            <option value="0">No</option>
+                            <option value="1">Yes</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="Partner">Partner</label>
+                        <select name="Partner" id="Partner">
+                            <option>Yes</option>
+                            <option>No</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="Dependents">Dependents</label>
+                        <select name="Dependents" id="Dependents">
+                            <option>Yes</option>
+                            <option>No</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="tenure">Tenure (months)</label>
+                        <input type="number" name="tenure" id="tenure" placeholder="Enter tenure in months" />
+                    </div>
+
+                    <div class="section-title">Services</div>
+
+                    <div class="form-group">
+                        <label for="PhoneService">Phone Service</label>
+                        <select name="PhoneService" id="PhoneService">
+                            <option>Yes</option>
+                            <option>No</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="MultipleLines">Multiple Lines</label>
+                        <select name="MultipleLines" id="MultipleLines">
+                            <option>No</option>
+                            <option>Yes</option>
+                            <option>No phone service</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="InternetService">Internet Service</label>
+                        <select name="InternetService" id="InternetService">
+                            <option>DSL</option>
+                            <option>Fiber optic</option>
+                            <option>No</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="OnlineSecurity">Online Security</label>
+                        <select name="OnlineSecurity" id="OnlineSecurity">
+                            <option>Yes</option>
+                            <option>No</option>
+                            <option>No internet service</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="OnlineBackup">Online Backup</label>
+                        <select name="OnlineBackup" id="OnlineBackup">
+                            <option>Yes</option>
+                            <option>No</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="DeviceProtection">Device Protection</label>
+                        <select name="DeviceProtection" id="DeviceProtection">
+                            <option>Yes</option>
+                            <option>No</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="TechSupport">Tech Support</label>
+                        <select name="TechSupport" id="TechSupport">
+                            <option>Yes</option>
+                            <option>No</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="StreamingTV">Streaming TV</label>
+                        <select name="StreamingTV" id="StreamingTV">
+                            <option>Yes</option>
+                            <option>No</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="StreamingMovies">Streaming Movies</label>
+                        <select name="StreamingMovies" id="StreamingMovies">
+                            <option>Yes</option>
+                            <option>No</option>
+                        </select>
+                    </div>
+
+                    <div class="section-title">Billing & Contract</div>
+
+                    <div class="form-group">
+                        <label for="Contract">Contract</label>
+                        <select name="Contract" id="Contract">
+                            <option>Month-to-month</option>
+                            <option>One year</option>
+                            <option>Two year</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="PaperlessBilling">Paperless Billing</label>
+                        <select name="PaperlessBilling" id="PaperlessBilling">
+                            <option>Yes</option>
+                            <option>No</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="PaymentMethod">Payment Method</label>
+                        <select name="PaymentMethod" id="PaymentMethod">
+                            <option>Electronic check</option>
+                            <option>Mailed check</option>
+                            <option>Bank transfer (automatic)</option>
+                            <option>Credit card (automatic)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="MonthlyCharges">Monthly Charges ($)</label>
+                        <input type="number" step="0.01" name="MonthlyCharges" id="MonthlyCharges" placeholder="0.00" />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="TotalCharges">Total Charges ($)</label>
+                        <input type="number" step="0.01" name="TotalCharges" id="TotalCharges" placeholder="0.00" />
+                    </div>
+
+                    <div class="submit-section">
+                        <button type="submit" class="submit-btn">
+                            <span class="btn-text">Predict Churn</span>
+                        </button>
+                    </div>
+                </div>
+            </form>
+
+            <div id="result" class="result-container">
+                <div class="result-title">Prediction Result</div>
+                <div class="result-content" id="result-content"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById("predictForm").addEventListener("submit", async function(e) {
+            e.preventDefault();
+
+            const submitBtn = document.querySelector('.submit-btn');
+            const btnText = submitBtn.querySelector('.btn-text');
+            const resultContainer = document.getElementById('result');
+            const resultContent = document.getElementById('result-content');
+
+            // Show loading state
+            btnText.innerHTML = '<span class="loading"></span>Predicting...';
+            submitBtn.disabled = true;
+            resultContainer.classList.remove('show');
+
+            try {
+                const form = new FormData(this);
+                let jsonData = {};
+                form.forEach((value, key) => {
+                    jsonData[key] = isNaN(value) || value === '' ? value : Number(value);
+                });
+
+                const response = await fetch("/predict", {
+                    method: "POST",
+                    headers: { 
+                        "Content-Type": "application/json",
+                        "Accept": "application/json"
+                    },
+                    body: JSON.stringify(jsonData)
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const data = await response.json();
+                
+                // Display result
+                let resultHTML = '';
+                if (data.prediction !== undefined) {
+                    const churnStatus = data.prediction === 1 ? 'Likely to Churn' : 'Likely to Stay';
+                    const churnClass = data.prediction === 1 ? 'danger' : 'success';
+                    
+                    resultHTML = `
+                        <div style="color: var(--${churnClass}-color); font-weight: 700; font-size: 1.2rem; margin-bottom: 1rem;">
+                            ${churnStatus}
+                        </div>
+                        <div style="color: var(--text-secondary);">
+                            Prediction Value: ${data.prediction}
+                        </div>
+                    `;
+                    
+                    if (data.probability) {
+                        resultHTML += `
+                            <div style="color: var(--text-secondary); margin-top: 0.5rem;">
+                                Confidence: ${(data.probability * 100).toFixed(1)}%
+                            </div>
+                        `;
+                    }
+                } else {
+                    resultHTML = `<pre>${JSON.stringify(data, null, 2)}</pre>`;
+                }
+                
+                resultContent.innerHTML = resultHTML;
+                resultContainer.classList.add('show');
+                
+                // Scroll to result
+                resultContainer.scrollIntoView({ behavior: 'smooth' });
+
+            } catch (error) {
+                console.error('Error:', error);
+                resultContent.innerHTML = `
+                    <div style="color: var(--danger-color); font-weight: 600;">
+                        Error: ${error.message}
+                    </div>
+                    <div style="color: var(--text-secondary); margin-top: 0.5rem; font-size: 0.9rem;">
+                        Please check your input and try again.
+                    </div>
+                `;
+                resultContainer.classList.add('show');
+            } finally {
+                // Reset button state
+                btnText.innerHTML = 'Predict Churn';
+                submitBtn.disabled = false;
+            }
+        });
+
+        // Add form validation
+        const form = document.getElementById('predictForm');
+        const inputs = form.querySelectorAll('input[type="number"]');
+        
+        inputs.forEach(input => {
+            input.addEventListener('input', function() {
+                if (this.value < 0) {
+                    this.value = 0;
+                }
+            });
+        });
+
+        // Add smooth animations on load
+        window.addEventListener('load', function() {
+            document.body.style.opacity = '0';
+            document.body.style.transition = 'opacity 0.3s ease';
+            setTimeout(() => {
+                document.body.style.opacity = '1';
+            }, 100);
+        });
+    </script>
+
+</body>
+</html>
