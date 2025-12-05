@@ -412,10 +412,16 @@
         document.getElementById("predictForm").addEventListener("submit", async function(e) {
             e.preventDefault();
 
-            const submitBtn = document.querySelector('.submit-btn');
+            const submitBtn = document.querySelector('#predictForm .submit-btn');
             const btnText = submitBtn.querySelector('.btn-text');
             const resultContainer = document.getElementById('result');
             const resultContent = document.getElementById('result-content');
+
+            // Check if elements exist to prevent errors
+            if (!submitBtn || !btnText || !resultContainer || !resultContent) {
+                console.error('Required elements not found');
+                return;
+            }
 
             // Show loading state
             btnText.innerHTML = '<span class="loading"></span>Predicting...';
@@ -458,11 +464,12 @@
                             Prediction Value: ${data.prediction}
                         </div>
                     `;
-                    
+                    console.log(data.probability[0]);
                     if (data.probability) {
                         resultHTML += `
                             <div style="color: var(--text-secondary); margin-top: 0.5rem;">
-                                Confidence: ${(data.probability * 100).toFixed(1)}%
+                                Confidence: ${(data.probability[0][1] * 100).toFixed(2)}% chance of churn. ${(data.probability[0][0] * 100).toFixed(2)}% chance of staying.
+
                             </div>
                         `;
                     }
@@ -478,19 +485,27 @@
 
             } catch (error) {
                 console.error('Error:', error);
-                resultContent.innerHTML = `
-                    <div style="color: var(--danger-color); font-weight: 600;">
-                        Error: ${error.message}
-                    </div>
-                    <div style="color: var(--text-secondary); margin-top: 0.5rem; font-size: 0.9rem;">
-                        Please check your input and try again.
-                    </div>
-                `;
-                resultContainer.classList.add('show');
+                if (resultContent) {
+                    resultContent.innerHTML = `
+                        <div style="color: var(--danger-color); font-weight: 600;">
+                            Error: ${error.message}
+                        </div>
+                        <div style="color: var(--text-secondary); margin-top: 0.5rem; font-size: 0.9rem;">
+                            Please check your input and try again.
+                        </div>
+                    `;
+                }
+                if (resultContainer) {
+                    resultContainer.classList.add('show');
+                }
             } finally {
                 // Reset button state
-                btnText.innerHTML = 'Predict Churn';
-                submitBtn.disabled = false;
+                if (btnText) {
+                    btnText.innerHTML = 'Predict Churn';
+                }
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                }
             }
         });
 
